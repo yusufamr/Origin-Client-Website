@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { isAuthorized } from '../../../lib/adminAuth';
 import { updatePortfolioItem, type PortfolioTextFields } from '../../../lib/dataStore';
-import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../../lib/uploadValidation';
+import { readPhotos } from '../../../lib/portfolioPhotos';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   if (!isAuthorized(request, cookies)) {
@@ -28,35 +28,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return json({ ok: false, error: 'Date is required.' }, 400);
   }
 
-  let keepImages: string[];
-  try {
-    const parsed: unknown = JSON.parse(String(formData.get('keepImages') ?? ''));
-    if (!Array.isArray(parsed)) throw new Error('not a list');
-    keepImages = parsed.filter((p): p is string => typeof p === 'string');
-  } catch {
-    return json({ ok: false, error: 'Invalid keepImages payload.' }, 400);
-  }
-
-  const files = formData.getAll('newImages').filter((f): f is File => f instanceof File && f.size > 0);
-  const newImages: { buffer: Buffer; ext: string }[] = [];
-  for (const file of files) {
-    if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      return json({ ok: false, error: 'Each image must be under 5MB.' }, 400);
-    }
-    const ext = ALLOWED_IMAGE_TYPES[file.type];
-    if (!ext) {
-      return json({ ok: false, error: 'Only JPG, PNG, or WebP images are allowed.' }, 400);
-    }
-    newImages.push({ buffer: Buffer.from(await file.arrayBuffer()), ext });
-  }
-
-  if (keepImages.length + newImages.length === 0) {
-    return json({ ok: false, error: 'A project needs at least one photo.' }, 400);
-  }
+  const photos = await readPhotos(formData);
+  if (typeof photos === 'string') return json({ ok: false, error: photos }, 400);
 
   const fields: PortfolioTextFields = { descriptionAr, descriptionEn, date };
-  const item = await updatePortfolioItem(id, fields, newImages, keepImages);
-  if (!item) return json({ ok: false, error: 'Portfolio item not found.' }, 404);
+  const item = await updatePortfolioItem(id, fields, photos);
+  if (!item) return json({ ok: false, error: 'Project or photos not found. Refresh and try again.' }, 404);
 
   return json({ ok: true, item });
 };

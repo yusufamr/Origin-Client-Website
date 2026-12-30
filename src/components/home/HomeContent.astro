@@ -8,7 +8,7 @@ import heroWindow from '../../assets/hero-window.jpg';
 import { getLangFromUrl, path, useTranslations } from '../../i18n/utils';
 import { getCatalog } from '../../lib/catalogStore';
 import { getPortfolioNewestFirst } from '../../lib/dataStore';
-import { splitDescription } from '../../lib/portfolioText';
+import { photoAlt, splitDescription } from '../../lib/portfolioText';
 import { SOCIAL_LINKS, WHATSAPP_LINK } from '../../lib/site';
 
 const lang = getLangFromUrl(Astro.url);
@@ -17,6 +17,7 @@ const t = useTranslations(lang);
 const sections = await getCatalog();
 const latestPortfolioItems = (await getPortfolioNewestFirst()).slice(0, 3).map((item) => ({
   image: item.images[0],
+  alt: photoAlt(item, item.images[0], lang),
   title: splitDescription(lang === 'ar' ? item.descriptionAr : item.descriptionEn).title,
 }));
 
@@ -27,7 +28,7 @@ const followLinks = SOCIAL_LINKS.filter((social) => social.name !== 'whatsapp');
 <section class="relative overflow-hidden bg-brand-950 text-white">
   <Image
     src={heroWindow}
-    alt=""
+    alt={t.hero.imageAlt}
     widths={[640, 1024, 1600, 2400]}
     sizes="100vw"
     loading="eager"
@@ -132,7 +133,7 @@ const followLinks = SOCIAL_LINKS.filter((social) => social.name !== 'whatsapp');
           <div class="aspect-[3/4] overflow-hidden rounded-3xl bg-brand-100">
             <img
               src={item.image}
-              alt=""
+              alt={item.alt}
               width="900"
               height="1200"
               loading="lazy"

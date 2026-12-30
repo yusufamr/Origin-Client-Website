@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PortfolioItem } from '../../lib/dataStore';
-import { splitDescription } from '../../lib/portfolioText';
+import { photoAlt, splitDescription } from '../../lib/portfolioText';
 import type { Lang } from '../../i18n/utils';
 
 interface Props {
@@ -51,7 +51,7 @@ export default function PortfolioGallery({ items, viewImageLabel, ...labels }: P
               <div className="relative aspect-[3/4] w-full overflow-hidden bg-brand-100">
                 <img
                   src={item.images[0]}
-                  alt={title}
+                  alt={photoAlt(item, item.images[0], lang)}
                   width={900}
                   height={1200}
                   loading="lazy"
@@ -157,7 +157,7 @@ function ProjectDialog({ item, onClose, lang, dateLabel, closeLabel, previousLab
           <img
             key={item.images[index]}
             src={item.images[index]}
-            alt={`${title} (${index + 1}/${count})`}
+            alt={`${photoAlt(item, item.images[index], lang)} (${index + 1}/${count})`}
             className="h-full w-full object-contain"
           />
           {count > 1 && (

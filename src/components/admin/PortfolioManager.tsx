@@ -1,5 +1,5 @@
-import { useRef, useState, useEffect } from 'react';
-import type { PortfolioItem } from '../../lib/dataStore';
+import { useState, useEffect } from 'react';
+import type { PhotoAlt, PortfolioItem } from '../../lib/dataStore';
 import { splitDescription } from '../../lib/portfolioText';
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -14,11 +14,44 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function formToData(form: PortfolioFormState): FormData {
+/** A photo being edited. New photos have a file, and a preview URL as src. */
+interface DraftPhoto {
+  src: string;
+  file?: File;
+  alt: PhotoAlt;
+}
+
+function savedPhotos(item: PortfolioItem): DraftPhoto[] {
+  return item.images.map((src) => ({ src, alt: item.imageAlts?.[src] ?? { ar: '', en: '' } }));
+}
+
+/** Turns chosen files into photos, and clears the input so the same file can be chosen again. */
+function takeFiles(input: HTMLInputElement): DraftPhoto[] {
+  const photos = Array.from(input.files ?? []).map((file) => ({ src: URL.createObjectURL(file), file, alt: { ar: '', en: '' } }));
+  input.value = '';
+  return photos;
+}
+
+/** Frees the previews of new photos that are in `before` but no longer in `after`. */
+function releasePreviews(before: DraftPhoto[], after: DraftPhoto[]) {
+  for (const { src, file } of before) {
+    if (file && !after.some((photo) => photo.src === src)) URL.revokeObjectURL(src);
+  }
+}
+
+function photosError(photos: DraftPhoto[]): string {
+  if (photos.length === 0) return 'A project needs at least one photo.';
+  if (photos.some(({ file }) => file && file.size > MAX_SIZE_BYTES)) return 'Each image must be under 5MB.';
+  return '';
+}
+
+function formToData(form: PortfolioFormState, photos: DraftPhoto[]): FormData {
   const data = new FormData();
   data.append('descriptionEn', form.descriptionEn.trim());
   data.append('descriptionAr', form.descriptionAr.trim());
   data.append('date', form.date);
+  data.append('photos', JSON.stringify(photos.map(({ src, file, alt }) => ({ src: file ? null : src, alt }))));
+  photos.forEach(({ file }) => file && data.append('files', file));
   return data;
 }
 
@@ -32,9 +65,7 @@ export default function PortfolioManager() {
   const [loading, setLoading] = useState(false);
 
   const [addForm, setAddForm] = useState<PortfolioFormState>({ descriptionEn: '', descriptionAr: '', date: today() });
-  // Chosen files keyed by preview URL; addPhotos holds the URLs in display order.
-  const [addPhotos, setAddPhotos] = useState<string[]>([]);
-  const addFiles = useRef(new Map<string, File>());
+  const [addPhotos, setAddPhotos] = useState<DraftPhoto[]>([]);
   const [addSubmitting, setAddSubmitting] = useState(false);
   const [addError, setAddError] = useState('');
   const [addSuccess, setAddSuccess] = useState(false);
@@ -76,24 +107,9 @@ export default function PortfolioManager() {
     }
   }
 
-  function changeAddPhotos(next: string[]) {
-    for (const url of addFiles.current.keys()) {
-      if (next.includes(url)) continue;
-      URL.revokeObjectURL(url);
-      addFiles.current.delete(url);
-    }
+  function changeAddPhotos(next: DraftPhoto[]) {
+    releasePreviews(addPhotos, next);
     setAddPhotos(next);
-  }
-
-  function handleAddFilesChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const urls = Array.from(e.target.files ?? []).map((file) => {
-      const url = URL.createObjectURL(file);
-      addFiles.current.set(url, file);
-      return url;
-    });
-    // Cleared so the same photo can be chosen again after removing it.
-    e.target.value = '';
-    setAddPhotos((prev) => [...prev, ...urls]);
   }
 
   async function handleAdd(e: React.FormEvent) {
@@ -101,13 +117,9 @@ export default function PortfolioManager() {
     setAddError('');
     setAddSuccess(false);
 
-    const files = addPhotos.flatMap((url) => addFiles.current.get(url) ?? []);
-    if (files.length === 0) {
-      setAddError('Please select at least one photo.');
-      return;
-    }
-    if (files.some((f) => f.size > MAX_SIZE_BYTES)) {
-      setAddError('Each image must be under 5MB.');
+    const problem = photosError(addPhotos);
+    if (problem) {
+      setAddError(problem);
       return;
     }
     if (!addForm.descriptionAr.trim() || !addForm.descriptionEn.trim()) {
@@ -115,8 +127,7 @@ export default function PortfolioManager() {
       return;
     }
 
-    const data = formToData(addForm);
-    files.forEach((f) => data.append('images', f));
+    const data = formToData(addForm, addPhotos);
 
     setAddSubmitting(true);
     try {
@@ -191,7 +202,10 @@ export default function PortfolioManager() {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               multiple
-              onChange={handleAddFilesChange}
+              onChange={(e) => {
+                const added = takeFiles(e.target);
+                setAddPhotos((prev) => [...prev, ...added]);
+              }}
               className="mt-1.5 block w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
             />
             {addPhotos.length > 0 && (
@@ -285,11 +299,11 @@ export default function PortfolioManager() {
 }
 
 interface PhotoOrderProps {
-  photos: string[];
-  onChange: (photos: string[]) => void;
+  photos: DraftPhoto[];
+  onChange: (photos: DraftPhoto[]) => void;
 }
 
-/** Photo thumbnails with controls for the order. The first photo is the main one. */
+/** Photos with controls for the order and the alt text. The first photo is the main one. */
 function PhotoOrder({ photos, onChange }: PhotoOrderProps) {
   function moveTo(from: number, to: number) {
     const next = [...photos];
@@ -297,43 +311,65 @@ function PhotoOrder({ photos, onChange }: PhotoOrderProps) {
     onChange(next);
   }
 
+  function setAlt(index: number, lang: keyof PhotoAlt, text: string) {
+    onChange(photos.map((photo, i) => (i === index ? { ...photo, alt: { ...photo.alt, [lang]: text } } : photo)));
+  }
+
   const control =
     'rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-600 hover:text-brand-700 disabled:opacity-40';
 
+  const altInput =
+    'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100';
+
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      {photos.map((photo, index) => (
-        <li
-          key={photo}
-          className={`overflow-hidden rounded-xl border bg-white ${index === 0 ? 'border-accent-500 ring-2 ring-accent-500' : 'border-slate-200'}`}
-        >
-          <img src={photo} alt={`Photo ${index + 1}`} className="aspect-[4/3] w-full object-cover" />
-          <div className="flex flex-wrap items-center gap-1.5 p-2">
-            {index === 0 ? (
-              <span className="w-full rounded-lg bg-accent-500 px-2.5 py-1.5 text-center text-xs font-bold text-brand-950">Main photo</span>
-            ) : (
-              <button type="button" onClick={() => moveTo(index, 0)} className={`${control} w-full`}>
-                Set as main
+    <div>
+      <p className="mb-3 text-sm text-slate-600">
+        Describe what each photo shows, for example the window type, color, and place. This helps Google and people who can't see the photo. If you leave it empty, the project title is used.
+      </p>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {photos.map((photo, index) => (
+          <li
+            key={photo.src}
+            className={`overflow-hidden rounded-xl border bg-white ${index === 0 ? 'border-accent-500 ring-2 ring-accent-500' : 'border-slate-200'}`}
+          >
+            <img src={photo.src} alt={`Photo ${index + 1}`} className="aspect-[4/3] w-full object-cover" />
+            <div className="flex flex-wrap items-center gap-1.5 p-2">
+              {index === 0 ? (
+                <span className="w-full rounded-lg bg-accent-500 px-2.5 py-1.5 text-center text-xs font-bold text-brand-950">Main photo</span>
+              ) : (
+                <button type="button" onClick={() => moveTo(index, 0)} className={`${control} w-full`}>
+                  Set as main
+                </button>
+              )}
+              <button type="button" onClick={() => moveTo(index, index - 1)} disabled={index === 0} aria-label={`Move photo ${index + 1} earlier`} className={control}>
+                ←
               </button>
-            )}
-            <button type="button" onClick={() => moveTo(index, index - 1)} disabled={index === 0} aria-label={`Move photo ${index + 1} earlier`} className={control}>
-              ←
-            </button>
-            <button type="button" onClick={() => moveTo(index, index + 1)} disabled={index === photos.length - 1} aria-label={`Move photo ${index + 1} later`} className={control}>
-              →
-            </button>
-            <button
-              type="button"
-              onClick={() => onChange(photos.filter((p) => p !== photo))}
-              aria-label={`Remove photo ${index + 1}`}
-              className="ms-auto rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
-            >
-              Remove
-            </button>
-          </div>
-        </li>
-      ))}
-    </ul>
+              <button type="button" onClick={() => moveTo(index, index + 1)} disabled={index === photos.length - 1} aria-label={`Move photo ${index + 1} later`} className={control}>
+                →
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange(photos.filter((p) => p.src !== photo.src))}
+                aria-label={`Remove photo ${index + 1}`}
+                className="ms-auto rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+              >
+                Remove
+              </button>
+            </div>
+            <div className="space-y-2 border-t border-slate-100 p-2 pt-2.5">
+              <label className="block text-xs font-medium text-slate-700">
+                Photo description (Arabic)
+                <input type="text" dir="rtl" maxLength={200} value={photo.alt.ar} onChange={(e) => setAlt(index, 'ar', e.target.value)} className={altInput} />
+              </label>
+              <label className="block text-xs font-medium text-slate-700">
+                Photo description (English)
+                <input type="text" maxLength={200} value={photo.alt.en} onChange={(e) => setAlt(index, 'en', e.target.value)} className={altInput} />
+              </label>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -350,15 +386,19 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
     descriptionAr: item.descriptionAr,
     date: item.date,
   });
-  const [photos, setPhotos] = useState(item.images);
+  const [photos, setPhotos] = useState(() => savedPhotos(item));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const newFilesRef = useRef<HTMLInputElement>(null);
+
+  function changePhotos(next: DraftPhoto[]) {
+    releasePreviews(photos, next);
+    setPhotos(next);
+  }
 
   function toggleEditing() {
     // Start from the saved values, so a cancelled edit leaves nothing behind.
     setForm({ descriptionEn: item.descriptionEn, descriptionAr: item.descriptionAr, date: item.date });
-    setPhotos(item.images);
+    changePhotos(savedPhotos(item));
     setSaveError('');
     setEditing((v) => !v);
   }
@@ -370,20 +410,14 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
       return;
     }
 
-    const newFiles = Array.from(newFilesRef.current?.files ?? []);
-    if (photos.length + newFiles.length === 0) {
-      setSaveError('A project needs at least one photo.');
-      return;
-    }
-    if (newFiles.some((f) => f.size > MAX_SIZE_BYTES)) {
-      setSaveError('Each image must be under 5MB.');
+    const problem = photosError(photos);
+    if (problem) {
+      setSaveError(problem);
       return;
     }
 
-    const data = formToData(form);
+    const data = formToData(form, photos);
     data.append('id', item.id);
-    data.append('keepImages', JSON.stringify(photos));
-    newFiles.forEach((f) => data.append('newImages', f));
 
     setSaving(true);
     try {
@@ -392,7 +426,7 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || 'Failed to save changes.');
       }
-      if (newFilesRef.current) newFilesRef.current.value = '';
+      releasePreviews(photos, []);
       setEditing(false);
       await onSaved();
     } catch (err) {
@@ -424,7 +458,7 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
 
       <div className="mt-4">
         {editing ? (
-          <PhotoOrder photos={photos} onChange={setPhotos} />
+          <PhotoOrder photos={photos} onChange={changePhotos} />
         ) : (
           <div className="grid grid-cols-4 gap-2 md:grid-cols-8">
             {item.images.map((img) => (
@@ -467,14 +501,17 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
 
           <div>
             <label htmlFor={`new-images-${item.id}`} className="block text-sm font-medium text-slate-700">
-              Add more photos (optional, placed after the current ones)
+              Add more photos (optional)
             </label>
             <input
               id={`new-images-${item.id}`}
-              ref={newFilesRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               multiple
+              onChange={(e) => {
+                const added = takeFiles(e.target);
+                setPhotos((prev) => [...prev, ...added]);
+              }}
               className="mt-1.5 block w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
             />
           </div>

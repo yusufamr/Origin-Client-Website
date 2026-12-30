@@ -3,6 +3,7 @@ import type { Dictionary } from './translations';
 export const en: Dictionary = {
   meta: {
     titleSuffix: 'Origin UPVC',
+    logoAlt: 'Origin UPVC logo',
     homeTitle: 'UPVC Windows & Doors in Cairo, Egypt',
     defaultDescription:
       'Origin UPVC is a UPVC windows and doors factory in Egypt, also supplying glass, roller shutters, and tempered glass shower cabins. Made and installed in Cairo and across Egypt.',
@@ -16,6 +17,7 @@ export const en: Dictionary = {
     requestCall: 'Request a Call',
   },
   hero: {
+    imageAlt: 'White glazed doors and windows with a grid pattern, overlooking a garden',
     title: 'UPVC Windows & Doors Built to Last a Lifetime',
     subtitle:
       'Origin UPVC manufactures and installs high-performance UPVC windows and doors for insulation and security, along with roller shutters and 10 mm tempered glass shower cabins.',

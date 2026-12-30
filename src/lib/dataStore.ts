@@ -50,9 +50,17 @@ export interface CallRequest {
   contacted: boolean;
 }
 
+export interface PhotoAlt {
+  ar: string;
+  en: string;
+}
+
 export interface PortfolioItem {
   id: string;
+  /** Public paths in display order; the first is the main photo. */
   images: string[];
+  /** Alt text by photo path. Photos without any text have no entry. */
+  imageAlts?: Record<string, PhotoAlt>;
   descriptionEn: string;
   descriptionAr: string;
   date: string;
@@ -83,6 +91,9 @@ export interface ImageUpload {
   buffer: Buffer;
   ext: string;
 }
+
+/** A project photo from the admin form: one already saved, or a new upload. */
+export type PhotoInput = { alt: PhotoAlt } & ({ src: string } | { upload: ImageUpload });
 
 export async function readJson<T>(filePath: string, fallback: T): Promise<T> {
   try {
@@ -137,21 +148,37 @@ export async function getPortfolioNewestFirst(): Promise<PortfolioItem[]> {
   return items.sort((a, b) => b.date.localeCompare(a.date) || Number(b.id) - Number(a.id));
 }
 
+/** Saves new uploads and returns the photo fields of a project, in the given order. */
+async function savePortfolioPhotos(
+  id: string,
+  photos: PhotoInput[]
+): Promise<Required<Pick<PortfolioItem, 'images' | 'imageAlts'>>> {
+  await mkdir(PORTFOLIO_IMAGES_DIR, { recursive: true });
+  const batch = Date.now();
+  const images: string[] = [];
+  const imageAlts: Record<string, PhotoAlt> = {};
+
+  for (const [i, photo] of photos.entries()) {
+    let src: string;
+    if ('upload' in photo) {
+      const filename = `${id}-${batch}-${i}${photo.upload.ext}`;
+      await writeFile(path.join(PORTFOLIO_IMAGES_DIR, filename), photo.upload.buffer);
+      src = `/portfolio/${filename}`;
+    } else {
+      src = photo.src;
+    }
+    images.push(src);
+    if (photo.alt.ar || photo.alt.en) imageAlts[src] = photo.alt;
+  }
+  return { images, imageAlts };
+}
+
 export async function addPortfolioItem(
   fields: PortfolioTextFields,
-  images: ImageUpload[]
+  photos: PhotoInput[]
 ): Promise<PortfolioItem> {
-  await mkdir(PORTFOLIO_IMAGES_DIR, { recursive: true });
   const id = Date.now().toString();
-
-  const imagePaths: string[] = [];
-  for (const [i, image] of images.entries()) {
-    const filename = `${id}-${i}${image.ext}`;
-    await writeFile(path.join(PORTFOLIO_IMAGES_DIR, filename), image.buffer);
-    imagePaths.push(`/portfolio/${filename}`);
-  }
-
-  const newItem: PortfolioItem = { id, images: imagePaths, ...fields };
+  const newItem: PortfolioItem = { id, ...(await savePortfolioPhotos(id, photos)), ...fields };
 
   const items = await getPortfolioItems();
   items.push(newItem);
@@ -160,34 +187,34 @@ export async function addPortfolioItem(
 }
 
 /**
- * keepImages lists the current photos to keep, in display order (the first is
- * the main photo). Photos left out are deleted; new uploads go at the end.
+ * photos is the full list in display order (the first is the main photo).
+ * Saved photos left out of it are deleted. Returns null if the project is
+ * unknown or none of the photos exist any more.
  */
 export async function updatePortfolioItem(
   id: string,
   fields: PortfolioTextFields,
-  newImages: ImageUpload[],
-  keepImages: string[]
+  photos: PhotoInput[]
 ): Promise<PortfolioItem | null> {
   const items = await getPortfolioItems();
   const item = items.find((i) => i.id === id);
   if (!item) return null;
 
-  const kept = [...new Set(keepImages)].filter((img) => item.images.includes(img));
-  const removed = item.images.filter((img) => !kept.includes(img));
+  const oldImages = item.images;
+  const seen = new Set<string>();
+  const valid = photos.filter((photo) => {
+    if ('upload' in photo) return true;
+    if (seen.has(photo.src) || !oldImages.includes(photo.src)) return false;
+    seen.add(photo.src);
+    return true;
+  });
+  if (valid.length === 0) return null;
 
-  if (newImages.length) await mkdir(PORTFOLIO_IMAGES_DIR, { recursive: true });
-  for (const [i, image] of newImages.entries()) {
-    const filename = `${id}-${Date.now()}-${i}${image.ext}`;
-    await writeFile(path.join(PORTFOLIO_IMAGES_DIR, filename), image.buffer);
-    kept.push(`/portfolio/${filename}`);
-  }
-
-  Object.assign(item, fields, { images: kept });
+  Object.assign(item, fields, await savePortfolioPhotos(id, valid));
   await writeJson(PORTFOLIO_JSON_PATH, items);
 
-  for (const imgPath of removed) {
-    await unlinkPublicFile(imgPath);
+  for (const imgPath of oldImages) {
+    if (!seen.has(imgPath)) await unlinkPublicFile(imgPath);
   }
   return item;
 }

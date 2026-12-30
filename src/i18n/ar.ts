@@ -3,6 +3,7 @@ import type { Dictionary } from './translations';
 export const ar: Dictionary = {
   meta: {
     titleSuffix: 'أوريجين يو بي في سي – Origin UPVC',
+    logoAlt: 'شعار أوريجين يو بي في سي – Origin UPVC',
     homeTitle: 'شبابيك وأبواب UPVC في القاهرة ومصر',
     defaultDescription:
       'أوريجين يو بي في سي (Origin UPVC) مصنع شبابيك وأبواب UPVC في مصر، مع الزجاج والشيش رول وكبائن الشاور السيكوريت. تصنيع وتركيب في القاهرة وجميع المحافظات.',
@@ -16,6 +17,7 @@ export const ar: Dictionary = {
     requestCall: 'اطلب اتصالاً',
   },
   hero: {
+    imageAlt: 'أبواب وشبابيك بيضاء بتقسيمات زجاج مربعة تطل على حديقة',
     title: 'شبابيك UPVC تدوم معك لعمر طويل',
     subtitle:
       'تصنّع أوريجين وتركّب شبابيك وأبواب UPVC عالية الجودة للعزل الحراري والصوتي والأمان، إلى جانب الشيش رول وكبائن الشاور من الزجاج السيكوريت 10 مم.',

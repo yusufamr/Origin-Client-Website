@@ -6,6 +6,7 @@ import type { StatKey } from '../lib/stats';
 export interface Dictionary {
   meta: {
     titleSuffix: string;
+    logoAlt: string;
     homeTitle: string;
     defaultDescription: string;
   };
@@ -18,6 +19,7 @@ export interface Dictionary {
     requestCall: string;
   };
   hero: {
+    imageAlt: string;
     title: string;
     subtitle: string;
     cta: string;

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { isAuthorized } from '../../../lib/adminAuth';
 import { addPortfolioItem, type PortfolioTextFields } from '../../../lib/dataStore';
-import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../../lib/uploadValidation';
+import { readPhotos } from '../../../lib/portfolioPhotos';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   if (!isAuthorized(request, cookies)) {
@@ -26,25 +26,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return json({ ok: false, error: 'Date is required.' }, 400);
   }
 
-  const files = formData.getAll('images').filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length === 0) {
-    return json({ ok: false, error: 'At least one photo is required.' }, 400);
-  }
-
-  const images: { buffer: Buffer; ext: string }[] = [];
-  for (const file of files) {
-    if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      return json({ ok: false, error: 'Each image must be under 5MB.' }, 400);
-    }
-    const ext = ALLOWED_IMAGE_TYPES[file.type];
-    if (!ext) {
-      return json({ ok: false, error: 'Only JPG, PNG, or WebP images are allowed.' }, 400);
-    }
-    images.push({ buffer: Buffer.from(await file.arrayBuffer()), ext });
-  }
+  const photos = await readPhotos(formData);
+  if (typeof photos === 'string') return json({ ok: false, error: photos }, 400);
+  if (photos.some((photo) => 'src' in photo)) return json({ ok: false, error: 'Invalid photos list.' }, 400);
 
   const fields: PortfolioTextFields = { descriptionAr, descriptionEn, date };
-  const item = await addPortfolioItem(fields, images);
+  const item = await addPortfolioItem(fields, photos);
 
   return json({ ok: true, item }, 201);
 };
