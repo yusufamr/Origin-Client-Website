@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import type { PortfolioItem } from '../../lib/dataStore';
+import { splitDescription } from '../../lib/portfolioText';
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
@@ -31,11 +32,12 @@ export default function PortfolioManager() {
   const [loading, setLoading] = useState(false);
 
   const [addForm, setAddForm] = useState<PortfolioFormState>({ descriptionEn: '', descriptionAr: '', date: today() });
-  const [addFileWarning, setAddFileWarning] = useState('');
+  // Chosen files keyed by preview URL; addPhotos holds the URLs in display order.
+  const [addPhotos, setAddPhotos] = useState<string[]>([]);
+  const addFiles = useRef(new Map<string, File>());
   const [addSubmitting, setAddSubmitting] = useState(false);
   const [addError, setAddError] = useState('');
   const [addSuccess, setAddSuccess] = useState(false);
-  const addFileInputRef = useRef<HTMLInputElement>(null);
 
   async function loadItems() {
     setLoading(true);
@@ -74,10 +76,24 @@ export default function PortfolioManager() {
     }
   }
 
+  function changeAddPhotos(next: string[]) {
+    for (const url of addFiles.current.keys()) {
+      if (next.includes(url)) continue;
+      URL.revokeObjectURL(url);
+      addFiles.current.delete(url);
+    }
+    setAddPhotos(next);
+  }
+
   function handleAddFilesChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    const oversized = files.some((f) => f.size > MAX_SIZE_BYTES);
-    setAddFileWarning(oversized ? 'One or more images exceed the 5MB limit.' : '');
+    const urls = Array.from(e.target.files ?? []).map((file) => {
+      const url = URL.createObjectURL(file);
+      addFiles.current.set(url, file);
+      return url;
+    });
+    // Cleared so the same photo can be chosen again after removing it.
+    e.target.value = '';
+    setAddPhotos((prev) => [...prev, ...urls]);
   }
 
   async function handleAdd(e: React.FormEvent) {
@@ -85,7 +101,7 @@ export default function PortfolioManager() {
     setAddError('');
     setAddSuccess(false);
 
-    const files = Array.from(addFileInputRef.current?.files ?? []);
+    const files = addPhotos.flatMap((url) => addFiles.current.get(url) ?? []);
     if (files.length === 0) {
       setAddError('Please select at least one photo.');
       return;
@@ -111,8 +127,7 @@ export default function PortfolioManager() {
       }
       setAddSuccess(true);
       setAddForm({ descriptionEn: '', descriptionAr: '', date: today() });
-      setAddFileWarning('');
-      if (addFileInputRef.current) addFileInputRef.current.value = '';
+      changeAddPhotos([]);
       await loadItems();
     } catch (err) {
       setAddError(err instanceof Error ? err.message : 'Upload failed.');
@@ -166,27 +181,29 @@ export default function PortfolioManager() {
     <div className="space-y-12">
       <section>
         <h2 className="text-lg font-bold text-slate-900">Add New Portfolio Item</h2>
-        <form onSubmit={handleAdd} className="mt-4 max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <form onSubmit={handleAdd} className="mt-4 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div>
             <label htmlFor="images" className="block text-sm font-medium text-slate-700">
               Photos (JPG, PNG, or WebP — max 5MB each, at least one required)
             </label>
             <input
               id="images"
-              ref={addFileInputRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               multiple
               onChange={handleAddFilesChange}
-              required
               className="mt-1.5 block w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
             />
-            {addFileWarning && <p className="mt-1 text-sm text-amber-600">{addFileWarning}</p>}
+            {addPhotos.length > 0 && (
+              <div className="mt-3">
+                <PhotoOrder photos={addPhotos} onChange={changeAddPhotos} />
+              </div>
+            )}
           </div>
 
           <div>
             <label htmlFor="descriptionAr" className="block text-sm font-medium text-slate-700">
-              Description (Arabic)
+              Description (Arabic): the first line is the project title
             </label>
             <textarea
               id="descriptionAr"
@@ -194,21 +211,21 @@ export default function PortfolioManager() {
               onChange={(e) => setAddForm((f) => ({ ...f, descriptionAr: e.target.value }))}
               dir="rtl"
               required
-              rows={2}
+              rows={6}
               className="mt-1.5 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
             />
           </div>
 
           <div>
             <label htmlFor="descriptionEn" className="block text-sm font-medium text-slate-700">
-              Description (English)
+              Description (English): the first line is the project title
             </label>
             <textarea
               id="descriptionEn"
               value={addForm.descriptionEn}
               onChange={(e) => setAddForm((f) => ({ ...f, descriptionEn: e.target.value }))}
               required
-              rows={2}
+              rows={6}
               className="mt-1.5 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
             />
           </div>
@@ -267,6 +284,59 @@ export default function PortfolioManager() {
   );
 }
 
+interface PhotoOrderProps {
+  photos: string[];
+  onChange: (photos: string[]) => void;
+}
+
+/** Photo thumbnails with controls for the order. The first photo is the main one. */
+function PhotoOrder({ photos, onChange }: PhotoOrderProps) {
+  function moveTo(from: number, to: number) {
+    const next = [...photos];
+    next.splice(to, 0, ...next.splice(from, 1));
+    onChange(next);
+  }
+
+  const control =
+    'rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-600 hover:text-brand-700 disabled:opacity-40';
+
+  return (
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {photos.map((photo, index) => (
+        <li
+          key={photo}
+          className={`overflow-hidden rounded-xl border bg-white ${index === 0 ? 'border-accent-500 ring-2 ring-accent-500' : 'border-slate-200'}`}
+        >
+          <img src={photo} alt={`Photo ${index + 1}`} className="aspect-[4/3] w-full object-cover" />
+          <div className="flex flex-wrap items-center gap-1.5 p-2">
+            {index === 0 ? (
+              <span className="w-full rounded-lg bg-accent-500 px-2.5 py-1.5 text-center text-xs font-bold text-brand-950">Main photo</span>
+            ) : (
+              <button type="button" onClick={() => moveTo(index, 0)} className={`${control} w-full`}>
+                Set as main
+              </button>
+            )}
+            <button type="button" onClick={() => moveTo(index, index - 1)} disabled={index === 0} aria-label={`Move photo ${index + 1} earlier`} className={control}>
+              ←
+            </button>
+            <button type="button" onClick={() => moveTo(index, index + 1)} disabled={index === photos.length - 1} aria-label={`Move photo ${index + 1} later`} className={control}>
+              →
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange(photos.filter((p) => p !== photo))}
+              aria-label={`Remove photo ${index + 1}`}
+              className="ms-auto rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+            >
+              Remove
+            </button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface PortfolioItemEditorProps {
   item: PortfolioItem;
   onSaved: () => Promise<void>;
@@ -280,13 +350,17 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
     descriptionAr: item.descriptionAr,
     date: item.date,
   });
-  const [removeImages, setRemoveImages] = useState<string[]>([]);
+  const [photos, setPhotos] = useState(item.images);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const newFilesRef = useRef<HTMLInputElement>(null);
 
-  function toggleRemoveImage(imagePath: string) {
-    setRemoveImages((prev) => (prev.includes(imagePath) ? prev.filter((p) => p !== imagePath) : [...prev, imagePath]));
+  function toggleEditing() {
+    // Start from the saved values, so a cancelled edit leaves nothing behind.
+    setForm({ descriptionEn: item.descriptionEn, descriptionAr: item.descriptionAr, date: item.date });
+    setPhotos(item.images);
+    setSaveError('');
+    setEditing((v) => !v);
   }
 
   async function handleSave() {
@@ -296,10 +370,20 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
       return;
     }
 
+    const newFiles = Array.from(newFilesRef.current?.files ?? []);
+    if (photos.length + newFiles.length === 0) {
+      setSaveError('A project needs at least one photo.');
+      return;
+    }
+    if (newFiles.some((f) => f.size > MAX_SIZE_BYTES)) {
+      setSaveError('Each image must be under 5MB.');
+      return;
+    }
+
     const data = formToData(form);
     data.append('id', item.id);
-    data.append('removeImages', JSON.stringify(removeImages));
-    Array.from(newFilesRef.current?.files ?? []).forEach((f) => data.append('newImages', f));
+    data.append('keepImages', JSON.stringify(photos));
+    newFiles.forEach((f) => data.append('newImages', f));
 
     setSaving(true);
     try {
@@ -308,7 +392,6 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || 'Failed to save changes.');
       }
-      setRemoveImages([]);
       if (newFilesRef.current) newFilesRef.current.value = '';
       setEditing(false);
       await onSaved();
@@ -321,16 +404,16 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-slate-700">{item.descriptionEn}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="font-semibold text-slate-900">{splitDescription(item.descriptionEn).title}</p>
           <p className="mt-1 text-sm text-slate-500" dir="rtl">
-            {item.descriptionAr}
+            {splitDescription(item.descriptionAr).title}
           </p>
           <p className="mt-2 text-xs text-slate-400">{item.date}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setEditing((v) => !v)} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-brand-600 hover:text-brand-700">
+          <button type="button" onClick={toggleEditing} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-brand-600 hover:text-brand-700">
             {editing ? 'Cancel' : 'Edit'}
           </button>
           <button type="button" onClick={onDelete} className="rounded-full border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50">
@@ -339,23 +422,16 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
         </div>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3 md:grid-cols-4">
-        {item.images.map((img) => (
-          <div key={img} className="relative overflow-hidden rounded-xl border border-slate-200">
-            <img src={img} alt={item.descriptionEn} className="aspect-[4/3] w-full object-cover" />
-            {editing && (
-              <button
-                type="button"
-                onClick={() => toggleRemoveImage(img)}
-                className={`absolute end-1 top-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                  removeImages.includes(img) ? 'bg-red-600 text-white' : 'bg-white/90 text-red-600'
-                }`}
-              >
-                {removeImages.includes(img) ? 'Removing' : 'Remove'}
-              </button>
-            )}
+      <div className="mt-4">
+        {editing ? (
+          <PhotoOrder photos={photos} onChange={setPhotos} />
+        ) : (
+          <div className="grid grid-cols-4 gap-2 md:grid-cols-8">
+            {item.images.map((img) => (
+              <img key={img} src={img} alt="" loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
+            ))}
           </div>
-        ))}
+        )}
       </div>
 
       {editing && (
@@ -366,7 +442,7 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
               value={form.descriptionAr}
               onChange={(e) => setForm((f) => ({ ...f, descriptionAr: e.target.value }))}
               dir="rtl"
-              rows={2}
+              rows={10}
               className="mt-1.5 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
             />
           </div>
@@ -375,7 +451,7 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
             <textarea
               value={form.descriptionEn}
               onChange={(e) => setForm((f) => ({ ...f, descriptionEn: e.target.value }))}
-              rows={2}
+              rows={10}
               className="mt-1.5 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
             />
           </div>
@@ -391,7 +467,7 @@ function PortfolioItemEditor({ item, onSaved, onDelete }: PortfolioItemEditorPro
 
           <div>
             <label htmlFor={`new-images-${item.id}`} className="block text-sm font-medium text-slate-700">
-              Add More Photos (optional)
+              Add more photos (optional, placed after the current ones)
             </label>
             <input
               id={`new-images-${item.id}`}

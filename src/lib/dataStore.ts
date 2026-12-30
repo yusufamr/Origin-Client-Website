@@ -131,6 +131,12 @@ export async function getPortfolioItems(): Promise<PortfolioItem[]> {
   return readJson<PortfolioItem[]>(PORTFOLIO_JSON_PATH, []);
 }
 
+/** Newest project first; projects with the same date are ordered by when they were added. */
+export async function getPortfolioNewestFirst(): Promise<PortfolioItem[]> {
+  const items = await getPortfolioItems();
+  return items.sort((a, b) => b.date.localeCompare(a.date) || Number(b.id) - Number(a.id));
+}
+
 export async function addPortfolioItem(
   fields: PortfolioTextFields,
   images: ImageUpload[]
@@ -153,37 +159,36 @@ export async function addPortfolioItem(
   return newItem;
 }
 
+/**
+ * keepImages lists the current photos to keep, in display order (the first is
+ * the main photo). Photos left out are deleted; new uploads go at the end.
+ */
 export async function updatePortfolioItem(
   id: string,
   fields: PortfolioTextFields,
   newImages: ImageUpload[],
-  removeImagePaths: string[]
+  keepImages: string[]
 ): Promise<PortfolioItem | null> {
   const items = await getPortfolioItems();
-  const index = items.findIndex((i) => i.id === id);
-  if (index === -1) return null;
+  const item = items.find((i) => i.id === id);
+  if (!item) return null;
 
-  const item = items[index];
-  Object.assign(item, fields);
+  const kept = [...new Set(keepImages)].filter((img) => item.images.includes(img));
+  const removed = item.images.filter((img) => !kept.includes(img));
 
-  if (removeImagePaths.length) {
-    item.images = item.images.filter((img) => !removeImagePaths.includes(img));
-    for (const imgPath of removeImagePaths) {
-      await unlinkPublicFile(imgPath);
-    }
+  if (newImages.length) await mkdir(PORTFOLIO_IMAGES_DIR, { recursive: true });
+  for (const [i, image] of newImages.entries()) {
+    const filename = `${id}-${Date.now()}-${i}${image.ext}`;
+    await writeFile(path.join(PORTFOLIO_IMAGES_DIR, filename), image.buffer);
+    kept.push(`/portfolio/${filename}`);
   }
 
-  if (newImages.length) {
-    await mkdir(PORTFOLIO_IMAGES_DIR, { recursive: true });
-    for (const [i, image] of newImages.entries()) {
-      const filename = `${id}-${Date.now()}-${i}${image.ext}`;
-      await writeFile(path.join(PORTFOLIO_IMAGES_DIR, filename), image.buffer);
-      item.images.push(`/portfolio/${filename}`);
-    }
-  }
-
-  items[index] = item;
+  Object.assign(item, fields, { images: kept });
   await writeJson(PORTFOLIO_JSON_PATH, items);
+
+  for (const imgPath of removed) {
+    await unlinkPublicFile(imgPath);
+  }
   return item;
 }
 

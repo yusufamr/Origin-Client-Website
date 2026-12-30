@@ -28,15 +28,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return json({ ok: false, error: 'Date is required.' }, 400);
   }
 
-  let removeImages: string[] = [];
-  const removeImagesRaw = formData.get('removeImages');
-  if (typeof removeImagesRaw === 'string' && removeImagesRaw) {
-    try {
-      const parsed = JSON.parse(removeImagesRaw);
-      if (Array.isArray(parsed)) removeImages = parsed.filter((p): p is string => typeof p === 'string');
-    } catch {
-      return json({ ok: false, error: 'Invalid removeImages payload.' }, 400);
-    }
+  let keepImages: string[];
+  try {
+    const parsed: unknown = JSON.parse(String(formData.get('keepImages') ?? ''));
+    if (!Array.isArray(parsed)) throw new Error('not a list');
+    keepImages = parsed.filter((p): p is string => typeof p === 'string');
+  } catch {
+    return json({ ok: false, error: 'Invalid keepImages payload.' }, 400);
   }
 
   const files = formData.getAll('newImages').filter((f): f is File => f instanceof File && f.size > 0);
@@ -52,8 +50,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     newImages.push({ buffer: Buffer.from(await file.arrayBuffer()), ext });
   }
 
+  if (keepImages.length + newImages.length === 0) {
+    return json({ ok: false, error: 'A project needs at least one photo.' }, 400);
+  }
+
   const fields: PortfolioTextFields = { descriptionAr, descriptionEn, date };
-  const item = await updatePortfolioItem(id, fields, newImages, removeImages);
+  const item = await updatePortfolioItem(id, fields, newImages, keepImages);
   if (!item) return json({ ok: false, error: 'Portfolio item not found.' }, 404);
 
   return json({ ok: true, item });

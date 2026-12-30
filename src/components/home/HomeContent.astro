@@ -7,17 +7,18 @@ import JsonLd from '../JsonLd.astro';
 import heroWindow from '../../assets/hero-window.jpg';
 import { getLangFromUrl, path, useTranslations } from '../../i18n/utils';
 import { getCatalog } from '../../lib/catalogStore';
-import { getPortfolioItems } from '../../lib/dataStore';
+import { getPortfolioNewestFirst } from '../../lib/dataStore';
+import { splitDescription } from '../../lib/portfolioText';
 import { SOCIAL_LINKS, WHATSAPP_LINK } from '../../lib/site';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const sections = await getCatalog();
-const allPortfolioItems = await getPortfolioItems();
-const latestPortfolioItems = [...allPortfolioItems]
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  .slice(0, 3);
+const latestPortfolioItems = (await getPortfolioNewestFirst()).slice(0, 3).map((item) => ({
+  image: item.images[0],
+  title: splitDescription(lang === 'ar' ? item.descriptionAr : item.descriptionEn).title,
+}));
 
 // WhatsApp already has its own button in the hero and footer.
 const followLinks = SOCIAL_LINKS.filter((social) => social.name !== 'whatsapp');
@@ -128,8 +129,8 @@ const followLinks = SOCIAL_LINKS.filter((social) => social.name !== 'whatsapp');
         <a href={path('portfolio', lang)} class="group block">
           <div class="aspect-[4/3] overflow-hidden rounded-3xl bg-brand-100">
             <img
-              src={item.images[0]}
-              alt={lang === 'ar' ? item.descriptionAr : item.descriptionEn}
+              src={item.image}
+              alt=""
               width="1200"
               height="900"
               loading="lazy"
@@ -137,7 +138,7 @@ const followLinks = SOCIAL_LINKS.filter((social) => social.name !== 'whatsapp');
               class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
             />
           </div>
-          <p class="mt-3 text-sm text-brand-800/80">{lang === 'ar' ? item.descriptionAr : item.descriptionEn}</p>
+          <p class="mt-3 line-clamp-2 font-bold leading-relaxed">{item.title}</p>
         </a>
       ))}
     </div>
