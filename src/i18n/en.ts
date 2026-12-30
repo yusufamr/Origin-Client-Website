@@ -23,6 +23,7 @@ export const en: Dictionary = {
       'Origin UPVC manufactures and installs high-performance UPVC windows and doors for insulation and security, along with roller shutters and 10 mm tempered glass shower cabins.',
     cta: 'Request a Free Call',
     whatsappCta: 'Chat on WhatsApp',
+    locationCta: 'Location on Map',
   },
   catalog: {
     title: 'Our Catalog',

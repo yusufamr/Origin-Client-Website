@@ -24,6 +24,7 @@ export interface Dictionary {
     subtitle: string;
     cta: string;
     whatsappCta: string;
+    locationCta: string;
   };
   catalog: {
     title: string;

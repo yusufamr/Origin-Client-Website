@@ -9,7 +9,7 @@ import { getLangFromUrl, path, useTranslations } from '../../i18n/utils';
 import { getCatalog } from '../../lib/catalogStore';
 import { getPortfolioNewestFirst } from '../../lib/dataStore';
 import { photoAlt, splitDescription } from '../../lib/portfolioText';
-import { SOCIAL_LINKS, WHATSAPP_LINK } from '../../lib/site';
+import { MAPS_LINK, SOCIAL_LINKS, WHATSAPP_LINK } from '../../lib/site';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -61,6 +61,18 @@ const followLinks = SOCIAL_LINKS.filter((social) => social.name !== 'whatsapp');
           <Icon name="whatsapp" class="h-5 w-5" />
           {t.hero.whatsappCta}
         </a>
+        {/* On its own row, under the two buttons above. */}
+        <div class="basis-full">
+          <a
+            href={MAPS_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-4 text-base font-bold text-white transition hover:bg-white/20"
+          >
+            <Icon name="map-pin" class="h-5 w-5" />
+            {t.hero.locationCta}
+          </a>
+        </div>
       </div>
     </div>
 
