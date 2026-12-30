@@ -1,6 +1,7 @@
 ---
 // Photo tiles, one per catalog section. Used on the home and catalog pages.
 import Icon from '../Icon.astro';
+import SectionIcon from './SectionIcon.astro';
 import type { CatalogSection } from '../../lib/catalogStore';
 import { path, useTranslations, type Lang } from '../../i18n/utils';
 
@@ -42,7 +43,7 @@ function summary(section: CatalogSection): string {
             />
           ) : (
             <span class="absolute inset-x-0 top-0 flex h-3/5 items-center justify-center text-brand-400" aria-hidden="true">
-              <Icon name="windows" class="h-24 w-24" />
+              <SectionIcon slug={section.slug} class="h-24 w-24" />
             </span>
           )}
           <div class="relative rounded-2xl bg-white p-5">

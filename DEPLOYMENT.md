@@ -139,7 +139,6 @@ curl -I https://www.originupvc.com/                  # 302 → /ar/
 curl -I https://originupvc.com/                      # 301 → https://www.originupvc.com/
 curl -I https://www.originupvc.com/en/
 curl -I https://www.originupvc.com/sitemap-index.xml
-curl -I https://www.originupvc.com/portfolio/portfolio-1.jpg   # 200 image/jpeg
 ```
 
 Then in a browser:

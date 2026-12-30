@@ -2,6 +2,7 @@
 // One catalog section: photo header, then a card per service.
 import CallbackSection from '../CallbackSection.astro';
 import Icon from '../Icon.astro';
+import SectionIcon from './SectionIcon.astro';
 import type { CatalogSection } from '../../lib/catalogStore';
 import { path, useTranslations, type Lang } from '../../i18n/utils';
 import { WHATSAPP_LINK } from '../../lib/site';
@@ -49,7 +50,7 @@ function quoteLink(subject: string): string {
               <img src={service.image} alt={name} loading="lazy" decoding="async" class="aspect-[3/2] w-full object-cover" />
             ) : (
               <span class="flex aspect-[3/2] items-center justify-center bg-brand-100 text-brand-400" aria-hidden="true">
-                <Icon name="windows" class="h-16 w-16" />
+                <SectionIcon slug={section.slug} class="h-16 w-16" />
               </span>
             )}
             <div class="flex flex-1 flex-col gap-2 p-6">

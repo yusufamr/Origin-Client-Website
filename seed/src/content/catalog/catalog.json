@@ -6,7 +6,7 @@
     "nameAr": "شبابيك UPVC",
     "descriptionEn": "UPVC windows made to measure in our factory in Badr City, using Akapen, Emapen, Fox, and Premier profiles. Fully Turkish accessories, a 10-year manufacturer warranty on the profile, and 3 years from Origin on installation and accessories.",
     "descriptionAr": "شبابيك UPVC بالمقاس من مصنعنا في مدينة بدر، بقطاعات أكابن وإيمابن وفوكس وبريمير. إكسسوارات تركي بالكامل، وضمان 10 سنين من المصنّع على القطاع، و3 سنين من أوريجين على التركيب والإكسسوارات.",
-    "image": "/catalog/windows.jpg",
+    "image": "",
     "services": [
       {
         "id": "windows-sliding",
@@ -49,7 +49,7 @@
     "nameAr": "أبواب UPVC",
     "descriptionEn": "UPVC balcony and kitchen doors, made to measure and fitted by our technicians. A 10-year manufacturer warranty on the profile, and 3 years from Origin on installation and accessories.",
     "descriptionAr": "أبواب بلكونات ومطابخ UPVC بالمقاس، وتركيب على إيد فنيين أوريجين. ضمان 10 سنين من المصنّع على القطاع، و3 سنين من أوريجين على التركيب والإكسسوارات.",
-    "image": "/catalog/doors.jpg",
+    "image": "",
     "services": [
       {
         "id": "doors-balcony",
@@ -138,7 +138,7 @@
     "nameAr": "كبائن شاور",
     "descriptionEn": "Shower cabins in 10 mm tempered glass with stainless steel accessories, made to fit your bathroom.",
     "descriptionAr": "كبائن شاور زجاج سيكوريت 10 مم بإكسسوارات ستانلس ستيل، بمقاس حمامك.",
-    "image": "/catalog/showers.jpg",
+    "image": "",
     "services": [
       {
         "id": "showers-tempered",

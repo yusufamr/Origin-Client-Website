@@ -1,0 +1,21 @@
+---
+// Stands in for a missing catalog photo. Sections added in the admin with
+// another name get the window icon.
+import Icon, { type IconName } from '../Icon.astro';
+
+interface Props {
+  slug: string;
+  class?: string;
+}
+
+const { slug, class: className } = Astro.props;
+
+const ICONS: Record<string, IconName> = {
+  doors: 'door',
+  glass: 'glass',
+  shutters: 'shutters',
+  showers: 'shower',
+};
+---
+
+<Icon name={ICONS[slug] ?? 'windows'} class={className} />
