@@ -1,12 +1,14 @@
 ---
 // LocalBusiness structured data for the home page only, in the page's language.
-// Product names come from the same dictionary as the home page product cards.
+// Offers come from the catalog sections managed under /admin/catalog.
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
-import { MAPS_LINK, PRODUCTS } from '../lib/site';
+import { getCatalog } from '../lib/catalogStore';
+import { MAPS_LINK } from '../lib/site';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const isAr = lang === 'ar';
+const sections = await getCatalog();
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -29,9 +31,9 @@ const jsonLd = {
     { '@type': 'City', name: isAr ? 'القاهرة' : 'Cairo' },
     { '@type': 'Country', name: isAr ? 'مصر' : 'Egypt' },
   ],
-  makesOffer: PRODUCTS.map((product) => ({
+  makesOffer: sections.map((section) => ({
     '@type': 'Offer',
-    itemOffered: { '@type': 'Service', name: t.services.items[product.key].title },
+    itemOffered: { '@type': 'Service', name: isAr ? section.nameAr : section.nameEn },
   })),
   sameAs: [
     'https://www.facebook.com/share/1G5k9S5XuD/?mibextid=wwXIfr',

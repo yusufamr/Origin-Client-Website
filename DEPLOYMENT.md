@@ -7,6 +7,7 @@ site is live:
 - `src/data/requests.json` — call requests from the contact form
 - `src/content/portfolio/portfolio.json` + `public/portfolio/*` (images)
 - `src/content/products/products.json` + `public/products/*` (images)
+- `src/content/catalog/catalog.json` + `public/catalog/*` (images)
 
 On Railway these live on a **volume** (a persistent disk). Code deploys never
 touch it. `seed/` holds the starting content in the same folder layout, and

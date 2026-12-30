@@ -27,7 +27,7 @@ const IMAGE_TYPES: Record<string, string> = {
 export async function readUploadedImage(
   publicPath: string
 ): Promise<{ body: Buffer; contentType: string } | null> {
-  const match = /^\/(portfolio|products)\/([^/\\]+)$/.exec(publicPath);
+  const match = /^\/(portfolio|products|catalog)\/([^/\\]+)$/.exec(publicPath);
   if (!match) return null;
   const filename = decodeURIComponent(match[2]);
   const contentType = IMAGE_TYPES[path.extname(filename).toLowerCase()];
@@ -79,12 +79,12 @@ export type ProductTextFields = Pick<
   'titleEn' | 'titleAr' | 'taglineEn' | 'taglineAr' | 'articleEn' | 'articleAr' | 'videoUrl'
 >;
 
-interface ImageUpload {
+export interface ImageUpload {
   buffer: Buffer;
   ext: string;
 }
 
-async function readJson<T>(filePath: string, fallback: T): Promise<T> {
+export async function readJson<T>(filePath: string, fallback: T): Promise<T> {
   try {
     const raw = await readFile(filePath, 'utf-8');
     return JSON.parse(raw) as T;
@@ -94,7 +94,7 @@ async function readJson<T>(filePath: string, fallback: T): Promise<T> {
   }
 }
 
-async function writeJson(filePath: string, data: unknown): Promise<void> {
+export async function writeJson(filePath: string, data: unknown): Promise<void> {
   await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, JSON.stringify(data, null, 2) + '\n', 'utf-8');
 }
@@ -212,7 +212,7 @@ function slugify(title: string): string {
   );
 }
 
-function uniqueSlug(base: string, existing: Product[]): string {
+export function uniqueSlug(base: string, existing: { slug: string }[]): string {
   const baseSlug = slugify(base);
   let slug = baseSlug;
   let n = 2;
@@ -222,7 +222,7 @@ function uniqueSlug(base: string, existing: Product[]): string {
   return slug;
 }
 
-async function unlinkPublicFile(publicPath: string): Promise<void> {
+export async function unlinkPublicFile(publicPath: string): Promise<void> {
   try {
     await unlink(path.join(DATA_DIR, 'public', publicPath.replace(/^\//, '')));
   } catch (err) {

@@ -29,8 +29,10 @@ pnpm-debug.log*
 src/data/requests.json
 src/content/portfolio/portfolio.json
 src/content/products/products.json
+src/content/catalog/catalog.json
 public/portfolio/
 public/products/
+public/catalog/
 
 # Passenger restart marker
 tmp/

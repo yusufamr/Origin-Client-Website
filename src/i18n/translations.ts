@@ -9,7 +9,7 @@ export interface Dictionary {
   };
   nav: {
     home: string;
-    products: string;
+    catalog: string;
     articles: string;
     portfolio: string;
     requestCall: string;
@@ -20,11 +20,18 @@ export interface Dictionary {
     cta: string;
     whatsappCta: string;
   };
-  services: {
+  catalog: {
     title: string;
     subtitle: string;
-    cta: string;
-    items: Record<'windows' | 'shutters' | 'doors' | 'showers', { title: string; description: string }>;
+    seoTitle: string;
+    description: string;
+    pageTitle: string;
+    viewSection: string;
+    allSections: string;
+    quote: string;
+    whatsappMessage: string;
+    empty: string;
+    emptySection: string;
   };
   whyUs: {
     title: string;

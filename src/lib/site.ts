@@ -13,15 +13,3 @@ export const SOCIAL_LINKS: { name: SocialName; href: string }[] = [
   { name: 'youtube', href: 'https://www.youtube.com/@OriginUPVC' },
   { name: 'whatsapp', href: WHATSAPP_LINK },
 ];
-
-// The fixed product range shown in the home page's "Our Products" section.
-// Titles and descriptions live in the i18n dictionaries under services.items.
-export const PRODUCTS: {
-  key: 'windows' | 'shutters' | 'doors' | 'showers';
-  icon: 'windows' | 'shutters' | 'door' | 'shower';
-}[] = [
-  { key: 'windows', icon: 'windows' },
-  { key: 'shutters', icon: 'shutters' },
-  { key: 'doors', icon: 'door' },
-  { key: 'showers', icon: 'shower' },
-];

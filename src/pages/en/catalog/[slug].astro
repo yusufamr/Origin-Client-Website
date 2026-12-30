@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SectionContent from '../../../components/catalog/SectionContent.astro';
+import { getSectionBySlug } from '../../../lib/catalogStore';
+
+const { slug } = Astro.params;
+const section = slug ? await getSectionBySlug(slug) : undefined;
+
+if (!section) {
+  return Astro.redirect('/en/catalog/');
+}
+---
+
+<BaseLayout title={section.nameEn} description={section.descriptionEn} ogImage={section.image || undefined}>
+  <SectionContent section={section} lang="en" />
+</BaseLayout>

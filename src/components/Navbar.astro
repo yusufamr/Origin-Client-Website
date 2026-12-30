@@ -10,7 +10,7 @@ const t = useTranslations(lang);
 
 const navLinks = [
   { href: path('', lang), label: t.nav.home },
-  { href: `${path('', lang)}#products`, label: t.nav.products },
+  { href: path('catalog', lang), label: t.nav.catalog },
   { href: path('articles', lang), label: t.nav.articles },
   { href: path('portfolio', lang), label: t.nav.portfolio },
 ];

@@ -1,0 +1,90 @@
+---
+// One catalog section: photo header, then a card per service.
+import CallbackSection from '../CallbackSection.astro';
+import Icon from '../Icon.astro';
+import type { CatalogSection } from '../../lib/catalogStore';
+import { path, useTranslations, type Lang } from '../../i18n/utils';
+import { WHATSAPP_LINK } from '../../lib/site';
+
+interface Props {
+  section: CatalogSection;
+  lang: Lang;
+}
+
+const { section, lang } = Astro.props;
+const t = useTranslations(lang);
+const isAr = lang === 'ar';
+const sectionName = isAr ? section.nameAr : section.nameEn;
+
+function quoteLink(subject: string): string {
+  return `${WHATSAPP_LINK}?text=${encodeURIComponent(`${t.catalog.whatsappMessage} ${subject}`)}`;
+}
+---
+
+<section class="relative overflow-hidden bg-brand-950 text-white">
+  {section.image && (
+    <Fragment>
+      <img src={section.image} alt="" class="absolute inset-0 h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-brand-950/80" />
+    </Fragment>
+  )}
+  <div class="relative mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 pb-16 pt-10 sm:px-6 md:pb-20 md:pt-14">
+    <a href={path('catalog', lang)} class="inline-flex items-center gap-1 py-2 font-bold text-accent-300 hover:text-white">
+      <Icon name="chevron-left" class="h-4 w-4 rtl:rotate-180" />
+      {t.catalog.allSections}
+    </a>
+    <h1 class="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{sectionName}</h1>
+    <p class="max-w-2xl text-lg leading-relaxed text-brand-100">{isAr ? section.descriptionAr : section.descriptionEn}</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
+  {section.services.length > 0 ? (
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {section.services.map((service) => {
+        const name = isAr ? service.nameAr : service.nameEn;
+        return (
+          <li class="flex flex-col overflow-hidden rounded-3xl border border-brand-100 bg-white">
+            {service.image ? (
+              <img src={service.image} alt={name} loading="lazy" decoding="async" class="aspect-[3/2] w-full object-cover" />
+            ) : (
+              <span class="flex aspect-[3/2] items-center justify-center bg-brand-100 text-brand-400" aria-hidden="true">
+                <Icon name="windows" class="h-16 w-16" />
+              </span>
+            )}
+            <div class="flex flex-1 flex-col gap-2 p-6">
+              <h2 class="text-xl font-extrabold">{name}</h2>
+              <p class="flex-1 whitespace-pre-line text-[15px] leading-relaxed text-brand-800">
+                {isAr ? service.descriptionAr : service.descriptionEn}
+              </p>
+              <a
+                href={quoteLink(`${sectionName} - ${name}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-950 px-5 py-3.5 font-extrabold text-white transition hover:bg-brand-700"
+              >
+                <Icon name="whatsapp" class="h-5 w-5" />
+                {t.catalog.quote}
+              </a>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  ) : (
+    <div class="flex flex-col items-start gap-5">
+      <p class="text-lg text-brand-800">{t.catalog.emptySection}</p>
+      <a
+        href={quoteLink(sectionName)}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 rounded-xl bg-accent-500 px-7 py-4 font-extrabold text-brand-950 transition hover:bg-accent-400"
+      >
+        <Icon name="whatsapp" class="h-5 w-5" />
+        {t.catalog.quote}
+      </a>
+    </div>
+  )}
+</section>
+
+<CallbackSection lang={lang} />

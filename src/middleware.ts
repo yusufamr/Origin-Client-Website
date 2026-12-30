@@ -16,7 +16,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
   // Admin-uploaded images are stored in the data directory, not the build.
-  if (pathname.startsWith('/portfolio/') || pathname.startsWith('/products/')) {
+  if (/^\/(portfolio|products|catalog)\//.test(pathname)) {
     const image = await readUploadedImage(pathname);
     if (image) {
       return new Response(new Uint8Array(image.body), {

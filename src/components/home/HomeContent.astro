@@ -1,17 +1,19 @@
 ---
 import { Image } from 'astro:assets';
-import ServiceCard from '../ServiceCard.astro';
+import CatalogTiles from '../catalog/CatalogTiles.astro';
 import CallbackSection from '../CallbackSection.astro';
 import Icon from '../Icon.astro';
 import JsonLd from '../JsonLd.astro';
 import heroWindow from '../../assets/hero-window.jpg';
 import { getLangFromUrl, path, useTranslations } from '../../i18n/utils';
+import { getCatalog } from '../../lib/catalogStore';
 import { getPortfolioItems } from '../../lib/dataStore';
-import { PRODUCTS, SOCIAL_LINKS, WHATSAPP_LINK } from '../../lib/site';
+import { SOCIAL_LINKS, WHATSAPP_LINK } from '../../lib/site';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
+const sections = await getCatalog();
 const allPortfolioItems = await getPortfolioItems();
 const latestPortfolioItems = [...allPortfolioItems]
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -78,22 +80,14 @@ const followLinks = SOCIAL_LINKS.filter((social) => social.name !== 'whatsapp');
   </div>
 </section>
 
-<section id="products" class="mx-auto max-w-6xl scroll-mt-28 px-4 py-20 sm:px-6 md:py-24" aria-labelledby="services-heading">
+<section id="catalog" class="mx-auto max-w-6xl scroll-mt-28 px-4 py-20 sm:px-6 md:py-24" aria-labelledby="catalog-heading">
   <div class="mx-auto max-w-2xl text-center">
-    <p class="text-sm font-extrabold uppercase tracking-widest text-brand-600">{t.services.title}</p>
-    <h2 id="services-heading" class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{t.services.subtitle}</h2>
+    <p class="text-sm font-extrabold uppercase tracking-widest text-brand-600">{t.catalog.title}</p>
+    <h2 id="catalog-heading" class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{t.catalog.subtitle}</h2>
   </div>
 
-  <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-    {PRODUCTS.map((product) => (
-      <ServiceCard
-        icon={product.icon}
-        title={t.services.items[product.key].title}
-        description={t.services.items[product.key].description}
-        href={path('contact', lang)}
-        ctaLabel={t.services.cta}
-      />
-    ))}
+  <div class="mt-12">
+    <CatalogTiles sections={sections} lang={lang} headingLevel="h3" />
   </div>
 </section>
 

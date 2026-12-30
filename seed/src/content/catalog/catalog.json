@@ -1,0 +1,52 @@
+[
+  {
+    "id": "windows",
+    "slug": "windows",
+    "nameEn": "UPVC Windows",
+    "nameAr": "شبابيك UPVC",
+    "descriptionEn": "Energy-efficient, weatherproof windows with excellent thermal and sound insulation.",
+    "descriptionAr": "شبابيك موفرة للطاقة ومقاومة لعوامل الطقس بعزل حراري وصوتي ممتاز.",
+    "image": "/catalog/windows.jpg",
+    "services": []
+  },
+  {
+    "id": "doors",
+    "slug": "doors",
+    "nameEn": "UPVC Doors",
+    "nameAr": "أبواب UPVC",
+    "descriptionEn": "Durable, secure doors that seal tightly against noise, dust, and weather.",
+    "descriptionAr": "أبواب متينة وآمنة بإحكام كامل ضد الضوضاء والأتربة وعوامل الطقس.",
+    "image": "/catalog/doors.jpg",
+    "services": []
+  },
+  {
+    "id": "glass",
+    "slug": "glass",
+    "nameEn": "Glass",
+    "nameAr": "زجاج",
+    "descriptionEn": "Glass for windows, doors, and interiors.",
+    "descriptionAr": "زجاج للشبابيك والأبواب والمساحات الداخلية.",
+    "image": "",
+    "services": []
+  },
+  {
+    "id": "shutters",
+    "slug": "shutters",
+    "nameEn": "Roller Shutters",
+    "nameAr": "الرولر شتر",
+    "descriptionEn": "Heavy-duty roller shutters for security, privacy, and light control.",
+    "descriptionAr": "رولر شتر متين للأمان والخصوصية والتحكم في الإضاءة.",
+    "image": "",
+    "services": []
+  },
+  {
+    "id": "showers",
+    "slug": "showers",
+    "nameEn": "Shower Cabins",
+    "nameAr": "كبائن الاستحمام",
+    "descriptionEn": "Water-resistant shower cabins for a clean, modern bathroom.",
+    "descriptionAr": "كبائن استحمام مقاومة للماء لحمّام نظيف وعصري.",
+    "image": "/catalog/showers.jpg",
+    "services": []
+  }
+]

@@ -9,7 +9,7 @@ export const en: Dictionary = {
   },
   nav: {
     home: 'Home',
-    products: 'Products',
+    catalog: 'Catalog',
     articles: 'Articles',
     portfolio: 'Our Work',
     requestCall: 'Request a Call',
@@ -21,28 +21,19 @@ export const en: Dictionary = {
     cta: 'Request a Free Call',
     whatsappCta: 'Chat on WhatsApp',
   },
-  services: {
-    title: 'Our Products',
+  catalog: {
+    title: 'Our Catalog',
     subtitle: 'Precision-engineered UPVC solutions for every part of your home, across Cairo and Egypt',
-    cta: 'Request a Quote',
-    items: {
-      windows: {
-        title: 'UPVC Windows',
-        description: 'Energy-efficient, weatherproof windows with excellent thermal and sound insulation.',
-      },
-      shutters: {
-        title: 'Roller Shutters',
-        description: 'Heavy-duty roller shutters for security, privacy, and light control.',
-      },
-      doors: {
-        title: 'UPVC Doors',
-        description: 'Durable, secure doors that seal tightly against noise, dust, and weather.',
-      },
-      showers: {
-        title: 'Shower Cabins',
-        description: 'Water-resistant shower cabins for a clean, modern bathroom.',
-      },
-    },
+    seoTitle: 'UPVC Windows, Doors & Glass Catalog',
+    description:
+      'Browse the Origin UPVC catalog by section and request a quote for any service, in Cairo and across Egypt.',
+    pageTitle: 'What would you like to install?',
+    viewSection: 'View section',
+    allSections: 'Back to catalog',
+    quote: 'Request a Quote',
+    whatsappMessage: 'Hello, I would like a quote for:',
+    empty: 'Catalog sections will appear here soon.',
+    emptySection: 'Message us on WhatsApp to ask about the available options and prices.',
   },
   whyUs: {
     title: 'Why Choose Origin UPVC',
