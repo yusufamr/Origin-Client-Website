@@ -3,6 +3,7 @@ import Icon from '../Icon.astro';
 import PageHeader from '../PageHeader.astro';
 import CallbackSection from '../CallbackSection.astro';
 import { path, useTranslations, type Lang } from '../../i18n/utils';
+import { BUSINESS_NAME } from '../../lib/site';
 import type { Product } from '../../lib/dataStore';
 
 interface Props {
@@ -33,8 +34,14 @@ const jsonLd = [
     mainEntityOfPage: pageUrl,
     image: article.images.map((image) => new URL(image, site).toString()),
     ...(created > 1e12 && { datePublished: new Date(created).toISOString() }),
-    author: { '@type': 'Organization', name: 'Origin UPVC', url: site?.toString() },
-    publisher: { '@type': 'Organization', name: 'Origin UPVC', url: site?.toString() },
+    author: { '@type': 'Organization', name: BUSINESS_NAME, url: site?.toString() },
+    publisher: {
+      '@type': 'Organization',
+      '@id': new URL('/#business', site).toString(),
+      name: BUSINESS_NAME,
+      url: site?.toString(),
+      logo: new URL('/logo.png', site).toString(),
+    },
   },
   {
     '@context': 'https://schema.org',

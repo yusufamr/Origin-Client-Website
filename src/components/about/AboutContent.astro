@@ -1,0 +1,109 @@
+---
+import CallbackSection from '../CallbackSection.astro';
+import Icon from '../Icon.astro';
+import PageHeader from '../PageHeader.astro';
+import StatsGrid from '../StatsGrid.astro';
+import { path, useTranslations, type Lang } from '../../i18n/utils';
+import { MAPS_LINK, WHATSAPP_LINK, WHATSAPP_NUMBER } from '../../lib/site';
+import { fillStats } from '../../lib/stats';
+import { getStats } from '../../lib/statsStore';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const about = t.aboutPage;
+const stats = await getStats();
+const headingClass = 'text-3xl font-extrabold tracking-tight sm:text-4xl';
+---
+
+<PageHeader title={about.title} intro={t.meta.titleSuffix} />
+
+<section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6 md:pt-20">
+  <div class="max-w-3xl space-y-5 text-lg leading-loose text-brand-900">
+    {about.intro.map((paragraph) => <p>{fillStats(paragraph, stats, lang)}</p>)}
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20" aria-labelledby="stats-heading">
+  <StatsGrid lang={lang} />
+</section>
+
+<section class="border-y border-brand-100 bg-white" aria-labelledby="why-heading">
+  <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
+    <h2 id="why-heading" class={headingClass}>{about.whyTitle}</h2>
+    <ul class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+      {about.why.map((point) => (
+        <li>
+          <h3 class="text-lg font-extrabold">{point.title}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed text-brand-800">{fillStats(point.text, stats, lang)}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="mx-auto grid max-w-6xl gap-14 px-4 py-16 sm:px-6 md:py-20 lg:grid-cols-2">
+  <div>
+    <h2 class={headingClass}>{about.servicesTitle}</h2>
+    <ul class="mt-8 space-y-4">
+      {about.services.map((service) => (
+        <li class="flex gap-3">
+          <span class="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-500 text-brand-950">
+            <Icon name="check" class="h-3.5 w-3.5" />
+          </span>
+          <span class="leading-relaxed">{service}</span>
+        </li>
+      ))}
+    </ul>
+    <a
+      href={path('catalog', lang)}
+      class="mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-950 px-6 py-3.5 font-extrabold text-white transition hover:bg-brand-700"
+    >
+      {about.catalogLink}
+      <Icon name="chevron-right" class="h-4 w-4 rtl:rotate-180" />
+    </a>
+  </div>
+
+  <div>
+    <h2 class={headingClass}>{about.stepsTitle}</h2>
+    <ol class="mt-8 space-y-5">
+      {about.steps.map((step, index) => (
+        <li class="flex items-start gap-4">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-950 font-extrabold text-white">{index + 1}</span>
+          <span class="pt-1.5 leading-relaxed">{step}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 pb-16 sm:px-6 md:pb-20">
+  <h2 class={headingClass}>{about.contactTitle}</h2>
+  <dl class="mt-8 grid gap-6 sm:grid-cols-2">
+    <div>
+      <dt class="font-extrabold">{t.locations.showroomLabel}</dt>
+      <dd class="mt-1 leading-relaxed">
+        <a href={MAPS_LINK} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-brand-600">{t.locations.showroom}</a>
+      </dd>
+    </div>
+    <div>
+      <dt class="font-extrabold">{t.locations.factoryLabel}</dt>
+      <dd class="mt-1 leading-relaxed">{t.locations.factory}</dd>
+    </div>
+    <div>
+      <dt class="font-extrabold">{t.footer.whatsapp}</dt>
+      <dd class="mt-1">
+        <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-brand-600"><bdi dir="ltr">{WHATSAPP_NUMBER}</bdi></a>
+      </dd>
+    </div>
+    <div>
+      <dt class="font-extrabold">{t.locations.hoursLabel}</dt>
+      <dd class="mt-1">{t.locations.hours}</dd>
+    </div>
+  </dl>
+</section>
+
+<CallbackSection lang={lang} />

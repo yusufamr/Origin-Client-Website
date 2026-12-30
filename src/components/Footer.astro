@@ -11,6 +11,7 @@ const year = new Date().getFullYear();
 
 const quickLinks = [
   { href: path('', lang), label: t.nav.home },
+  { href: path('about', lang), label: t.nav.about },
   { href: path('catalog', lang), label: t.nav.catalog },
   { href: path('articles', lang), label: t.nav.articles },
   { href: path('portfolio', lang), label: t.nav.portfolio },
@@ -68,12 +69,17 @@ const quickLinks = [
             {t.footer.whatsapp}: <bdi dir="ltr">{WHATSAPP_NUMBER}</bdi>
           </a>
         </li>
-        <li class="flex items-center gap-2">
-          <Icon name="map-pin" class="h-4 w-4 shrink-0 text-brand-500" />
-          <a href={MAPS_LINK} target="_blank" rel="noopener noreferrer" class="hover:text-brand-600">
-            {t.footer.address}
+        <li class="flex items-start gap-2">
+          <Icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+          <a href={MAPS_LINK} target="_blank" rel="noopener noreferrer" class="leading-relaxed hover:text-brand-600">
+            <strong>{t.locations.showroomLabel}:</strong> {t.locations.showroom}
           </a>
         </li>
+        <li class="flex items-start gap-2">
+          <Icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+          <span class="leading-relaxed"><strong>{t.locations.factoryLabel}:</strong> {t.locations.factory}</span>
+        </li>
+        <li class="leading-relaxed"><strong>{t.locations.hoursLabel}:</strong> {t.locations.hours}</li>
       </ul>
     </div>
   </div>

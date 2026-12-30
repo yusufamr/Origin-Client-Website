@@ -1,47 +1,63 @@
 ---
-// LocalBusiness structured data for the home page only, in the page's language.
-// Offers come from the catalog sections managed under /admin/catalog.
+// Company structured data, in the head of every public page. The showroom is
+// the main address because it's the one customers visit and the one listed on
+// Google Maps; the factory is an additional location.
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import { getCatalog } from '../lib/catalogStore';
-import { MAPS_LINK } from '../lib/site';
+import { BUSINESS_NAME, FACTORY_PHONE, MAPS_LINK, PHONE, SOCIAL_LINKS } from '../lib/site';
+import { getStats } from '../lib/statsStore';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const isAr = lang === 'ar';
 const sections = await getCatalog();
+const { foundedYear } = await getStats();
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: 'Origin UPVC',
-  alternateName: 'أورجين يو بي في سي',
-  description: t.meta.defaultDescription,
-  image: new URL('/og-default.jpg', Astro.site).toString(),
-  url: Astro.site?.toString(),
-  telephone: '+201273683473',
-  priceRange: '$$',
-  hasMap: MAPS_LINK,
-  address: {
+function address(streetAddress: string) {
+  return {
     '@type': 'PostalAddress',
+    streetAddress,
     addressLocality: isAr ? 'مدينة بدر' : 'Badr City',
     addressRegion: isAr ? 'القاهرة' : 'Cairo',
     addressCountry: 'EG',
+  };
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  '@id': new URL('/#business', Astro.site).toString(),
+  name: BUSINESS_NAME,
+  alternateName: ['أوريجين يو بي في سي', 'Origin UPVC'],
+  description: t.meta.defaultDescription,
+  url: Astro.site?.toString(),
+  logo: new URL('/logo.png', Astro.site).toString(),
+  image: new URL('/og-default.jpg', Astro.site).toString(),
+  telephone: PHONE,
+  priceRange: '$$',
+  foundingDate: String(foundedYear),
+  address: address(t.locations.showroom),
+  geo: { '@type': 'GeoCoordinates', latitude: 30.1406779, longitude: 31.7193024 },
+  hasMap: MAPS_LINK,
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+    opens: '10:00',
+    closes: '18:00',
   },
-  areaServed: [
-    { '@type': 'City', name: isAr ? 'القاهرة' : 'Cairo' },
-    { '@type': 'Country', name: isAr ? 'مصر' : 'Egypt' },
-  ],
+  location: {
+    '@type': 'Place',
+    name: `${BUSINESS_NAME} (${t.locations.factoryLabel})`,
+    address: address(t.locations.factory),
+    telephone: FACTORY_PHONE,
+  },
+  areaServed: { '@type': 'Country', name: isAr ? 'مصر' : 'Egypt' },
   makesOffer: sections.map((section) => ({
     '@type': 'Offer',
     itemOffered: { '@type': 'Service', name: isAr ? section.nameAr : section.nameEn },
   })),
-  sameAs: [
-    'https://www.facebook.com/share/1G5k9S5XuD/?mibextid=wwXIfr',
-    'https://www.instagram.com/originupvc?igsh=M283YTZlN2luYWlm',
-    'https://www.youtube.com/@OriginUPVC',
-    'https://www.tiktok.com/@origin.upvc.for.w?_r=1&_t=ZS-98WKUjvqZqW',
-  ],
+  sameAs: [...SOCIAL_LINKS.filter((s) => s.name !== 'whatsapp').map((s) => s.href), MAPS_LINK],
 };
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

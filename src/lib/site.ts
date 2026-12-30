@@ -1,7 +1,12 @@
+export const BUSINESS_NAME = 'أوريجين يو بي في سي – Origin UPVC';
+
 // Shared contact details and social links, used by the footer, hero and portfolio teaser.
 export const WHATSAPP_NUMBER = '+20 127 368 3473';
 export const WHATSAPP_LINK = 'https://wa.me/201273683473';
-export const PHONE_LINK = 'tel:+201273683473';
+export const PHONE = '+201273683473';
+export const PHONE_LINK = `tel:${PHONE}`;
+export const FACTORY_PHONE = '+201112405280';
+// The showroom's Google Maps listing.
 export const MAPS_LINK = 'https://maps.app.goo.gl/SziKtrcp2LiKLaMp9';
 
 export type SocialName = 'instagram' | 'tiktok' | 'facebook' | 'youtube' | 'whatsapp';

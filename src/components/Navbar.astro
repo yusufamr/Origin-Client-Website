@@ -10,6 +10,7 @@ const t = useTranslations(lang);
 
 const navLinks = [
   { href: path('', lang), label: t.nav.home },
+  { href: path('about', lang), label: t.nav.about },
   { href: path('catalog', lang), label: t.nav.catalog },
   { href: path('articles', lang), label: t.nav.articles },
   { href: path('portfolio', lang), label: t.nav.portfolio },
@@ -23,7 +24,7 @@ const navLinks = [
         <Image src={logo} alt="Origin UPVC" class="h-9 w-auto sm:h-10" loading="eager" fetchpriority="high" />
       </a>
 
-      <div class="hidden items-center gap-7 md:flex">
+      <div class="hidden items-center gap-7 lg:flex">
         {navLinks.map((link) => (
           <a href={link.href} class="text-sm font-semibold text-brand-950 hover:text-brand-600">
             {link.label}
@@ -43,7 +44,7 @@ const navLinks = [
       <button
         type="button"
         id="mobile-menu-button"
-        class="flex h-11 w-11 items-center justify-center rounded-xl text-brand-950 hover:bg-brand-50 md:hidden"
+        class="flex h-11 w-11 items-center justify-center rounded-xl text-brand-950 hover:bg-brand-50 lg:hidden"
         aria-label={t.nav.home}
         aria-expanded="false"
         aria-controls="mobile-menu"
@@ -53,7 +54,7 @@ const navLinks = [
       </button>
     </nav>
 
-    <div id="mobile-menu" class="hidden flex-col gap-1 border-t border-brand-100 px-3 pb-4 pt-2 md:hidden">
+    <div id="mobile-menu" class="hidden flex-col gap-1 border-t border-brand-100 px-3 pb-4 pt-2 lg:hidden">
       {navLinks.map((link) => (
         <a href={link.href} class="rounded-lg px-3 py-2.5 text-sm font-semibold text-brand-950 hover:bg-brand-50">
           {link.label}

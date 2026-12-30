@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AboutContent from '../../components/about/AboutContent.astro';
+import { useTranslations } from '../../i18n/utils';
+import { fillStats } from '../../lib/stats';
+import { getStats } from '../../lib/statsStore';
+
+const t = useTranslations('ar');
+const description = fillStats(t.aboutPage.description, await getStats(), 'ar');
+---
+
+<BaseLayout title={t.aboutPage.title} description={description}>
+  <AboutContent lang="ar" />
+</BaseLayout>

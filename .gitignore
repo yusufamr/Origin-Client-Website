@@ -30,6 +30,7 @@ src/data/requests.json
 src/content/portfolio/portfolio.json
 src/content/products/products.json
 src/content/catalog/catalog.json
+src/content/stats/stats.json
 public/portfolio/
 public/products/
 public/catalog/

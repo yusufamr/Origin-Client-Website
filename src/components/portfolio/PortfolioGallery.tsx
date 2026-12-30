@@ -48,15 +48,15 @@ export default function PortfolioGallery({ items, viewImageLabel, ...labels }: P
               className="group flex flex-col overflow-hidden rounded-3xl border border-brand-100 bg-white text-start transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-950/10"
               aria-label={`${viewImageLabel}: ${title}`}
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-100">
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-brand-100">
                 <img
                   src={item.images[0]}
                   alt={title}
-                  width={1200}
-                  height={900}
+                  width={900}
+                  height={1200}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
                 />
                 {item.images.length > 1 && (
                   <span dir="ltr" className="absolute end-2 top-2 rounded-full bg-brand-950/75 px-2.5 py-1 text-xs font-semibold text-white">

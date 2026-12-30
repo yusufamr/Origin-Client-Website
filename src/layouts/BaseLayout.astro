@@ -1,6 +1,7 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import JsonLd from '../components/JsonLd.astro';
 import SEOHead from '../components/SEOHead.astro';
 import { dir, getLangFromUrl, useTranslations } from '../i18n/utils';
 import '../styles/global.css';
@@ -33,6 +34,7 @@ const direction = dir(lang);
       rel="stylesheet"
     />
     <SEOHead title={title} description={description} noindex={noindex} ogImage={ogImage} ogType={ogType} />
+    <JsonLd />
     <!-- Google tag (gtag.js); public pages only, AdminLayout doesn't include it -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-XL5GSPV0S5"></script>
     <script is:inline>

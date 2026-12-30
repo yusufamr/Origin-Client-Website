@@ -1,3 +1,5 @@
+import type { StatKey } from '../lib/stats';
+
 // Shared shape for both language dictionaries. Keeping this as a type (rather
 // than deriving it from one language file) means TypeScript will flag any
 // missing key in ar.ts or en.ts as soon as the other file changes.
@@ -9,6 +11,7 @@ export interface Dictionary {
   };
   nav: {
     home: string;
+    about: string;
     catalog: string;
     articles: string;
     portfolio: string;
@@ -73,6 +76,33 @@ export interface Dictionary {
     watchVideo: string;
     videoLabel: string;
   };
+  stats: {
+    title: string;
+    main: { key: StatKey; label: string }[];
+    social: { key: StatKey; label: string }[];
+  };
+  // Texts here may use number placeholders such as {sites}; see lib/stats.ts.
+  aboutPage: {
+    title: string;
+    description: string;
+    intro: string[];
+    whyTitle: string;
+    why: { title: string; text: string }[];
+    servicesTitle: string;
+    services: string[];
+    catalogLink: string;
+    stepsTitle: string;
+    steps: string[];
+    contactTitle: string;
+  };
+  locations: {
+    showroomLabel: string;
+    showroom: string;
+    factoryLabel: string;
+    factory: string;
+    hoursLabel: string;
+    hours: string;
+  };
   contactPage: {
     title: string;
     seoTitle: string;
@@ -99,7 +129,6 @@ export interface Dictionary {
     contactUs: string;
     whatsapp: string;
     phone: string;
-    address: string;
   };
   social: {
     instagram: string;

@@ -6,7 +6,7 @@ import { path, type Lang } from '../i18n/utils';
 // Generated per request (not at build time like @astrojs/sitemap) so catalog
 // sections and article pages added from the admin panel are listed as soon as they exist.
 const LANGS: Lang[] = ['ar', 'en'];
-const STATIC_PAGES = ['', 'catalog', 'articles', 'portfolio', 'contact'];
+const STATIC_PAGES = ['', 'about', 'catalog', 'articles', 'portfolio', 'contact'];
 
 export const GET: APIRoute = async ({ site }) => {
   const [products, sections] = await Promise.all([getProducts(), getCatalog()]);

@@ -52,8 +52,24 @@ const t = useTranslations('ar');
           <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
             <Icon name="map-pin" class="h-5 w-5" />
           </span>
-          <span class="font-extrabold">{t.footer.address}</span>
+          <span>
+            <span class="block font-extrabold">{t.locations.showroomLabel}</span>
+            <span class="text-sm leading-relaxed text-brand-800">{t.locations.showroom}</span>
+          </span>
         </a>
+      </li>
+      <li class="flex items-center gap-4 rounded-2xl border border-brand-100 bg-white p-5">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <Icon name="map-pin" class="h-5 w-5" />
+        </span>
+        <span>
+          <span class="block font-extrabold">{t.locations.factoryLabel}</span>
+          <span class="text-sm leading-relaxed text-brand-800">{t.locations.factory}</span>
+        </span>
+      </li>
+      <li class="rounded-2xl border border-brand-100 bg-white p-5">
+        <span class="block font-extrabold">{t.locations.hoursLabel}</span>
+        <span class="text-sm leading-relaxed text-brand-800">{t.locations.hours}</span>
       </li>
     </ul>
   </section>

@@ -4,49 +4,150 @@
     "slug": "windows",
     "nameEn": "UPVC Windows",
     "nameAr": "شبابيك UPVC",
-    "descriptionEn": "Energy-efficient, weatherproof windows with excellent thermal and sound insulation.",
-    "descriptionAr": "شبابيك موفرة للطاقة ومقاومة لعوامل الطقس بعزل حراري وصوتي ممتاز.",
+    "descriptionEn": "UPVC windows made to measure in our factory in Badr City, using Akapen, Emapen, Fox, and Premier profiles. Fully Turkish accessories, a 10-year manufacturer warranty on the profile, and 3 years from Origin on installation and accessories.",
+    "descriptionAr": "شبابيك UPVC بالمقاس من مصنعنا في مدينة بدر، بقطاعات أكابن وإيمابن وفوكس وبريمير. إكسسوارات تركي بالكامل، وضمان 10 سنين من المصنّع على القطاع، و3 سنين من أوريجين على التركيب والإكسسوارات.",
     "image": "/catalog/windows.jpg",
-    "services": []
+    "services": [
+      {
+        "id": "windows-sliding",
+        "nameEn": "Sliding Window",
+        "nameAr": "شباك جرار",
+        "descriptionEn": "Slides sideways, so it takes no space inside the room. Always comes with an insect screen sash.",
+        "descriptionAr": "بيتحرك بالجنب ومابياخدش مساحة من الأوضة، ومعاه ضلفة سلك دايماً.",
+        "image": ""
+      },
+      {
+        "id": "windows-casement",
+        "nameEn": "Casement Window",
+        "nameAr": "شباك مفصلي",
+        "descriptionEn": "Opens fully on hinges for the widest ventilation and closes tightly against noise and dust.",
+        "descriptionAr": "بيفتح بالكامل على مفصلات لأكبر فتحة تهوية، وبيقفل بإحكام ضد الصوت والتراب.",
+        "image": ""
+      },
+      {
+        "id": "windows-turn-tilt",
+        "nameEn": "Turn & Tilt Window",
+        "nameAr": "شباك مفصلي قلاب (Turn & Tilt)",
+        "descriptionEn": "One sash with two ways to open: fully like a casement, or tilted from the top for ventilation.",
+        "descriptionAr": "ضلفة واحدة بطريقتين فتح: مفصلي بالكامل، أو قلاب من فوق للتهوية.",
+        "image": ""
+      },
+      {
+        "id": "windows-tilt",
+        "nameEn": "Tilt Window",
+        "nameAr": "شباك قلاب",
+        "descriptionEn": "Tilts from the top for ventilation. A good fit for bathrooms and small openings.",
+        "descriptionAr": "بيقلب من فوق للتهوية، ومناسب للحمامات والفتحات الصغيرة.",
+        "image": ""
+      }
+    ]
   },
   {
     "id": "doors",
     "slug": "doors",
     "nameEn": "UPVC Doors",
     "nameAr": "أبواب UPVC",
-    "descriptionEn": "Durable, secure doors that seal tightly against noise, dust, and weather.",
-    "descriptionAr": "أبواب متينة وآمنة بإحكام كامل ضد الضوضاء والأتربة وعوامل الطقس.",
+    "descriptionEn": "UPVC balcony and kitchen doors, made to measure and fitted by our technicians. A 10-year manufacturer warranty on the profile, and 3 years from Origin on installation and accessories.",
+    "descriptionAr": "أبواب بلكونات ومطابخ UPVC بالمقاس، وتركيب على إيد فنيين أوريجين. ضمان 10 سنين من المصنّع على القطاع، و3 سنين من أوريجين على التركيب والإكسسوارات.",
     "image": "/catalog/doors.jpg",
-    "services": []
+    "services": [
+      {
+        "id": "doors-balcony",
+        "nameEn": "Balcony Door",
+        "nameAr": "باب بلكونة",
+        "descriptionEn": "A UPVC balcony door that lets in light and insulates against sound and heat.",
+        "descriptionAr": "باب بلكونة UPVC بيدخّل إضاءة أكتر وبيعزل الصوت والحرارة.",
+        "image": ""
+      },
+      {
+        "id": "doors-kitchen",
+        "nameEn": "Kitchen Door",
+        "nameAr": "باب مطبخ",
+        "descriptionEn": "A UPVC kitchen door that is easy to clean and unaffected by moisture.",
+        "descriptionAr": "باب مطبخ UPVC سهل التنضيف ومابيتأثرش بالرطوبة.",
+        "image": ""
+      }
+    ]
   },
   {
     "id": "glass",
     "slug": "glass",
     "nameEn": "Glass",
     "nameAr": "زجاج",
-    "descriptionEn": "Glass for windows, doors, and interiors.",
-    "descriptionAr": "زجاج للشبابيك والأبواب والمساحات الداخلية.",
+    "descriptionEn": "Glass options for your windows and doors: single, double, or Georgian double glazing, and blinds inside the glass. We help you choose what suits the sound and heat insulation you need.",
+    "descriptionAr": "اختيارات الزجاج لشبابيكك وأبوابك: سنجل، أو دبل، أو دبل جورجيا، وستارة داخل الزجاج. بنساعدك تختار الأنسب لعزل الصوت والحرارة اللي محتاجه.",
     "image": "",
-    "services": []
+    "services": [
+      {
+        "id": "glass-single",
+        "nameEn": "Single Glazing",
+        "nameAr": "زجاج سنجل",
+        "descriptionEn": "One pane of glass, the economical choice.",
+        "descriptionAr": "لوح زجاج واحد، وده الاختيار الاقتصادي.",
+        "image": ""
+      },
+      {
+        "id": "glass-double",
+        "nameEn": "Double Glazing",
+        "nameAr": "زجاج دبل",
+        "descriptionEn": "Two panes with a gap between them, for better sound and heat insulation.",
+        "descriptionAr": "لوحين زجاج وبينهم فراغ، لعزل أحسن للصوت والحرارة.",
+        "image": ""
+      },
+      {
+        "id": "glass-georgian",
+        "nameEn": "Georgian Double Glazing",
+        "nameAr": "زجاج دبل جورجيا",
+        "descriptionEn": "Double glazing with decorative Georgian bars inside the glass.",
+        "descriptionAr": "زجاج دبل بخطوط جورجيا جمالية داخل الزجاج.",
+        "image": ""
+      },
+      {
+        "id": "glass-blinds",
+        "nameEn": "Blinds Inside the Glass",
+        "nameAr": "ستارة داخل الزجاج",
+        "descriptionEn": "Blinds enclosed inside the double glazing, so they stay away from dust.",
+        "descriptionAr": "ستارة جوه الزجاج الدبل، فبتفضل بعيدة عن التراب.",
+        "image": ""
+      }
+    ]
   },
   {
     "id": "shutters",
     "slug": "shutters",
     "nameEn": "Roller Shutters",
-    "nameAr": "الرولر شتر",
-    "descriptionEn": "Heavy-duty roller shutters for security, privacy, and light control.",
-    "descriptionAr": "رولر شتر متين للأمان والخصوصية والتحكم في الإضاءة.",
+    "nameAr": "شيش رول (شتر)",
+    "descriptionEn": "Roller shutters with an Italian motor and a 5-year warranty, for security, privacy, and light control.",
+    "descriptionAr": "شيش رول (شتر) بموتور إيطالي بضمان 5 سنين، للأمان والخصوصية والتحكم في الإضاءة.",
     "image": "",
-    "services": []
+    "services": [
+      {
+        "id": "shutters-motorized",
+        "nameEn": "Motorized Roller Shutter",
+        "nameAr": "شيش رول بموتور إيطالي",
+        "descriptionEn": "Opens and closes with an Italian motor covered by a 5-year warranty.",
+        "descriptionAr": "بيفتح ويقفل بموتور إيطالي عليه ضمان 5 سنين.",
+        "image": ""
+      }
+    ]
   },
   {
     "id": "showers",
     "slug": "showers",
     "nameEn": "Shower Cabins",
-    "nameAr": "كبائن الاستحمام",
-    "descriptionEn": "Water-resistant shower cabins for a clean, modern bathroom.",
-    "descriptionAr": "كبائن استحمام مقاومة للماء لحمّام نظيف وعصري.",
+    "nameAr": "كبائن شاور",
+    "descriptionEn": "Shower cabins in 10 mm tempered glass with stainless steel accessories, made to fit your bathroom.",
+    "descriptionAr": "كبائن شاور زجاج سيكوريت 10 مم بإكسسوارات ستانلس ستيل، بمقاس حمامك.",
     "image": "/catalog/showers.jpg",
-    "services": []
+    "services": [
+      {
+        "id": "showers-tempered",
+        "nameEn": "10 mm Tempered Glass Cabin",
+        "nameAr": "كابينة شاور سيكوريت 10 مم",
+        "descriptionEn": "10 mm tempered glass with stainless steel accessories.",
+        "descriptionAr": "زجاج سيكوريت 10 مم بإكسسوارات ستانلس ستيل.",
+        "image": ""
+      }
+    ]
   }
 ]
